@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arquitectura & Patrones — Notas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@400;500&family=Geist:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0f;
+    --bg2: #131316;
+    --bg3: #1a1a1f;
+    --bg4: #222228;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0eff4;
+    --text2: #9998a8;
+    --text3: #6b6a7a;
+
+    --purple-50: #EEEDFE;
+    --purple-200: #AFA9EC;
+    --purple-400: #7F77DD;
+    --purple-600: #534AB7;
+    --purple-800: #3C3489;
+
+    --teal-50: #E1F5EE;
+    --teal-200: #5DCAA5;
+    --teal-400: #1D9E75;
+    --teal-600: #0F6E56;
+
+    --blue-50: #E6F1FB;
+    --blue-200: #85B7EB;
+    --blue-400: #378ADD;
+    --blue-600: #185FA5;
+
+    --amber-50: #FAEEDA;
+    --amber-200: #EF9F27;
+    --amber-400: #BA7517;
+
+    --coral-50: #FAECE7;
+    --coral-200: #F0997B;
+    --coral-400: #D85A30;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Geist', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  .header {
+    padding: 3rem 2rem 2rem;
+    max-width: 860px;
+    margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--purple-400);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .header-title em {
+    font-style: italic;
+    color: var(--purple-400);
+  }
+  .header-desc {
+    font-size: 14px;
+    color: var(--text3);
+    max-width: 480px;
+  }
+
+  /* Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    max-width: 860px;
+    margin: 0 auto;
+    min-height: calc(100vh - 140px);
+  }
+
+  /* Sidebar nav */
+  .sidebar {
+    padding: 2rem 0 2rem;
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .nav-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    text-transform: uppercase;
+    padding: 0 1.5rem;
+    margin-bottom: 10px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 1.5rem;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    color: var(--text2);
+    font-size: 13.5px;
+  }
+  .nav-item:hover { color: var(--text); background: var(--bg2); }
+  .nav-item.active {
+    color: var(--text);
+    border-left-color: var(--purple-400);
+    background: rgba(127,119,221,0.06);
+  }
+  .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text3);
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .nav-item.active .nav-dot { background: var(--purple-400); }
+
+  /* Main content */
+  .main {
+    padding: 2rem 2rem 4rem;
+  }
+  .page { display: none; }
+  .page.active {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* Hero block */
+  .hero {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 1.25rem 1.5rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 1rem;
+  }
+  .hero-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .hero-icon svg { width: 20px; height: 20px; }
+  .hero-title { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 5px; }
+  .hero-body { font-size: 13px; color: var(--text2); line-height: 1.65; }
+  .quote {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-left: 2px solid var(--purple-400);
+    background: rgba(127,119,221,0.08);
+    font-size: 12px;
+    color: var(--text2);
+    font-style: italic;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* Two col */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Card */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 10px;
+  }
+  .card-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 10px; }
+
+  /* Chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    font-size: 11px; padding: 3px 11px;
+    border-radius: 20px; border: 1px solid;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.02em;
+  }
+  .cp { background: rgba(127,119,221,0.1); color: var(--purple-200); border-color: rgba(127,119,221,0.25); }
+  .ct { background: rgba(29,158,117,0.1); color: var(--teal-200); border-color: rgba(29,158,117,0.25); }
+  .cb { background: rgba(55,138,221,0.1); color: var(--blue-200); border-color: rgba(55,138,221,0.25); }
+  .ca { background: rgba(186,117,23,0.1); color: var(--amber-200); border-color: rgba(186,117,23,0.25); }
+  .cr { background: rgba(216,90,48,0.1); color: var(--coral-200); border-color: rgba(216,90,48,0.25); }
+
+  /* Question items */
+  .q-list { display: flex; flex-direction: column; gap: 5px; }
+  .q-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 12.5px; color: var(--text2);
+    padding: 7px 10px;
+    background: var(--bg3);
+    border-radius: 8px;
+    line-height: 1.4;
+  }
+  .q-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    flex-shrink: 0; margin-top: 5px;
+  }
+
+  /* DI Table */
+  .di-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    font-size: 13px;
+  }
+  .di-table th {
+    background: var(--bg3);
+    padding: 9px 14px;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-weight: 400;
+    border-bottom: 1px solid var(--border);
+  }
+  .di-table td {
+    padding: 11px 14px;
+    color: var(--text2);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.45;
+  }
+  .di-table tr:last-child td { border-bottom: none; }
+  .di-table td:first-child { color: var(--text); }
+  .di-table th:not(:last-child), .di-table td:not(:last-child) {
+    border-right: 1px solid var(--border);
+  }
+
+  /* SOLID accordion */
+  .solid-list { display: flex; flex-direction: column; gap: 8px; }
+  .s-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .s-item:hover { border-color: var(--border2); }
+  .s-head {
+    display: flex; align-items: center; gap: 14px;
+    padding: 13px 18px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .s-letter {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px; font-weight: 400;
+    flex-shrink: 0;
+  }
+  .s-title { font-size: 14px; font-weight: 500; color: var(--text); }
+  .s-sub { font-size: 12px; color: var(--text3); margin-top: 1px; }
+  .s-arrow {
+    width: 16px; height: 16px;
+    color: var(--text3);
+    margin-left: auto; flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+  .s-arrow.open { transform: rotate(90deg); }
+  .s-body {
+    display: none;
+    padding: 0 18px 14px 68px;
+    font-size: 13px; color: var(--text2);
+    line-height: 1.65;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+  .s-body.open { display: block; }
+
+  /* Compare page */
+  .compare-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+  }
+  .compare-card.purple { border-top: 2px solid var(--purple-400); }
+  .compare-card.teal   { border-top: 2px solid var(--teal-400); }
+  .ac-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+  .ac-label.purple { color: var(--purple-400); }
+  .ac-label.teal   { color: var(--teal-400); }
+  .ac-body { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .example-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-top: 10px;
+  }
+  .example-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text3);
+    margin-bottom: 6px;
+  }
+  .example-body { font-size: 13px; color: var(--text2); line-height: 1.65; }
+
+  /* Footer */
+  .footer {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar {
+      position: static;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0 0.5rem;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+    }
+    .nav-label { display: none; }
+    .nav-item { border-left: none; border-bottom: 2px solid transparent; padding: 8px 1rem; white-space: nowrap; font-size: 13px; }
+    .nav-item.active { border-bottom-color: var(--purple-400); border-left: none; background: none; }
+    .two-col { grid-template-columns: 1fr; }
+    .header { padding: 2rem 1.25rem 1.5rem; }
+    .main { padding: 1.5rem 1.25rem 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-eyebrow">Software Engineering · Notas</div>
+  <h1 class="header-title">Arquitectura &<br><em>Patrones</em></h1>
+  <p class="header-desc">Conceptos clave de diseño de software: arquitecturas, patrones, DI y principios SOLID.</p>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="nav-label">Temas</div>
+    <div class="nav-item active" onclick="go('arq',this)"><div class="nav-dot"></div>Arquitectura</div>
+    <div class="nav-item" onclick="go('pat',this)"><div class="nav-dot"></div>Patrones de diseño</div>
+    <div class="nav-item" onclick="go('di',this)"><div class="nav-dot"></div>Dependency Injection</div>
+    <div class="nav-item" onclick="go('solid',this)"><div class="nav-dot"></div>Principios SOLID</div>
+    <div class="nav-item" onclick="go('vs',this)"><div class="nav-dot"></div>Arq. vs Patrón</div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ARQUITECTURA -->
+    <div id="arq" class="page active">
+      <div class="hero">
+        <div class="hero-icon" style="background:rgba(127,119,221,0.12)">
+          <svg viewBox="0 0 20 20" fill="none" stroke="#7F77DD" stroke-width="1.5"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg>
+        </div>
+        <div>
+          <div class="hero-title">¿Qué es la arquitectura?</div>
+          <div class="hero-body">Es la estructura general del sistema completo. Define cómo se organizan los módulos, cómo se comunican y cómo crecerá el proyecto.</div>
+          <div class="quote">Piensa en la arquitectura como el plano de una casa</div>
+        </div>
+      </div>
+      <div class="two-col" style="margin-bottom:10px">
+        <div class="card">
+          <div class="card-title">Ejemplos</div>
+          <div class="chips">
+            <span class="chip cp">MVC</span>
+            <span class="chip cp">Microservicios</span>
+            <span class="chip cp">Monolito</span>
+            <span class="chip cp">Clean Architecture</span>
+            <span class="chip cp">Hexagonal</span>
+            <span class="chip cp">Cliente-Servidor</span>
+            <span class="chip cp">N-Capas / 3 capas</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Preguntas que responde</div>
+          <div class="q-list">
+            <div class="q-item"><div class="q-dot" style="background:#7F77DD"></div>¿Cómo se divide el sistema?</div>
+            <div class="q-item"><div class="q-dot" style="background:#7F77DD"></div>¿Dónde va la lógica de negocio?</div>
+            <div class="q-item"><div class="q-dot" style="background:#7F77DD"></div>¿Cómo se conecta con base de datos?</div>
+            <div class="q-item"><div class="q-dot" style="background:#7F77DD"></div>¿Cómo escalará?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATRONES -->
+    <div id="pat" class="page">
+      <div class="hero">
+        <div class="hero-icon" style="background:rgba(29,158,117,0.12)">
+          <svg viewBox="0 0 20 20" fill="none" stroke="#1D9E75" stroke-width="1.5"><circle cx="10" cy="10" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="16" cy="5" r="2"/><circle cx="4" cy="15" r="2"/><circle cx="16" cy="15" r="2"/><line x1="6" y1="5.5" x2="8" y2="8.5"/><line x1="14" y1="5.5" x2="12" y2="8.5"/><line x1="6" y1="14.5" x2="8" y2="11.5"/><line x1="14" y1="14.5" x2="12" y2="11.5"/></svg>
+        </div>
+        <div>
+          <div class="hero-title">¿Qué es un patrón de diseño?</div>
+          <div class="hero-body">Es una solución reutilizable a un problema específico dentro del código.</div>
+          <div class="quote">Piensa en el patrón como cómo acomodas una habitación dentro de la casa</div>
+        </div>
+      </div>
+      <div class="two-col" style="margin-bottom:10px">
+        <div class="card">
+          <div class="card-title">Ejemplos</div>
+          <div class="chips">
+            <span class="chip ct">Singleton</span>
+            <span class="chip ct">Factory</span>
+            <span class="chip ct">Repository</span>
+            <span class="chip ct">Strategy</span>
+            <span class="chip ct">Observer</span>
+            <span class="chip ct">Decorator</span>
+            <span class="chip ct">Builder</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Preguntas que responde</div>
+          <div class="q-list">
+            <div class="q-item"><div class="q-dot" style="background:#1D9E75"></div>¿Cómo creo objetos?</div>
+            <div class="q-item"><div class="q-dot" style="background:#1D9E75"></div>¿Cómo desacoplo clases?</div>
+            <div class="q-item"><div class="q-dot" style="background:#1D9E75"></div>¿Cómo cambio comportamientos?</div>
+            <div class="q-item"><div class="q-dot" style="background:#1D9E75"></div>¿Cómo notifico eventos?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DI -->
+    <div id="di" class="page">
+      <div class="hero">
+        <div class="hero-icon" style="background:rgba(55,138,221,0.12)">
+          <svg viewBox="0 0 20 20" fill="none" stroke="#378ADD" stroke-width="1.5"><path d="M10 3v5M10 12v5M3 10h5M12 10h5"/><circle cx="10" cy="10" r="2.5"/></svg>
+        </div>
+        <div>
+          <div class="hero-title">Dependency Injection (DI)</div>
+          <div class="hero-body">En lugar de crear dependencias con <code style="font-family:'DM Mono',monospace;font-size:11px;background:rgba(255,255,255,0.07);padding:1px 6px;border-radius:4px;color:#85B7EB">new</code>, se inyectan desde fuera. Favorece el desacoplamiento y la testabilidad.</div>
+        </div>
+      </div>
+      <div style="margin-bottom:10px">
+        <div class="card-title" style="color:var(--text);padding:0 0 10px">Lifetimes en ASP.NET Core</div>
+        <table class="di-table">
+          <thead>
+            <tr>
+              <th>Tipo</th>
+              <th>Cuándo se crea</th>
+              <th>Cuánto dura</th>
+              <th>Uso común</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="chip ct">Transient</span></td>
+              <td>Cada vez que se pide</td>
+              <td>Muy poco</td>
+              <td>Servicios ligeros / stateless</td>
+            </tr>
+            <tr>
+              <td><span class="chip cp">Scoped</span></td>
+              <td>Una vez por request</td>
+              <td>Durante la petición HTTP</td>
+              <td>Lógica de negocio, repositorios</td>
+            </tr>
+            <tr>
+              <td><span class="chip cb">Singleton</span></td>
+              <td>Una vez para toda la app</td>
+              <td>Hasta que la app reinicie</td>
+              <td>Configuración, cache, logger</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SOLID -->
+    <div id="solid" class="page">
+      <div class="solid-list">
+        <div class="s-item">
+          <div class="s-head" onclick="toggleS('s0')">
+            <div class="s-letter" style="background:rgba(127,119,221,0.12);color:#7F77DD">S</div>
+            <div>
+              <div class="s-title">Single Responsibility</div>
+              <div class="s-sub">Una clase, una responsabilidad</div>
+            </div>
+            <svg id="arr-s0" class="s-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4l4 4-4 4"/></svg>
+          </div>
+          <div id="bd-s0" class="s-body">Una clase debe tener una única razón para cambiar. Si tu clase guarda en BD Y envía correos, divídela en clases especializadas. Menos responsabilidades = menos razones para romperse.</div>
+        </div>
+        <div class="s-item">
+          <div class="s-head" onclick="toggleS('s1')">
+            <div class="s-letter" style="background:rgba(29,158,117,0.12);color:#1D9E75">O</div>
+            <div>
+              <div class="s-title">Open / Closed</div>
+              <div class="s-sub">Abierta a extensión, cerrada a modificación</div>
+            </div>
+            <svg id="arr-s1" class="s-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4l4 4-4 4"/></svg>
+          </div>
+          <div id="bd-s1" class="s-body">Agrega funcionalidad sin modificar código existente. Usa herencia, interfaces o composición para extender comportamientos. Cambia el comportamiento creando nuevas clases, no editando las existentes.</div>
+        </div>
+        <div class="s-item">
+          <div class="s-head" onclick="toggleS('s2')">
+            <div class="s-letter" style="background:rgba(55,138,221,0.12);color:#378ADD">L</div>
+            <div>
+              <div class="s-title">Liskov Substitution</div>
+              <div class="s-sub">Las clases hijas reemplazan a la padre</div>
+            </div>
+            <svg id="arr-s2" class="s-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4l4 4-4 4"/></svg>
+          </div>
+          <div id="bd-s2" class="s-body">Si una función espera un objeto de tipo A, debe funcionar correctamente con cualquier subtipo de A. Las subclases no deben romper el comportamiento definido por la clase base.</div>
+        </div>
+        <div class="s-item">
+          <div class="s-head" onclick="toggleS('s3')">
+            <div class="s-letter" style="background:rgba(186,117,23,0.12);color:#EF9F27">I</div>
+            <div>
+              <div class="s-title">Interface Segregation</div>
+              <div class="s-sub">Interfaces pequeñas y específicas</div>
+            </div>
+            <svg id="arr-s3" class="s-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4l4 4-4 4"/></svg>
+          </div>
+          <div id="bd-s3" class="s-body">Ninguna clase debe implementar métodos que no usa. Divide interfaces grandes en interfaces más pequeñas y especializadas. Mejor muchas interfaces pequeñas que una grande con todo.</div>
+        </div>
+        <div class="s-item">
+          <div class="s-head" onclick="toggleS('s4')">
+            <div class="s-letter" style="background:rgba(216,90,48,0.12);color:#D85A30">D</div>
+            <div>
+              <div class="s-title">Dependency Inversion</div>
+              <div class="s-sub">Depender de abstracciones, no de concretos</div>
+            </div>
+            <svg id="arr-s4" class="s-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4l4 4-4 4"/></svg>
+          </div>
+          <div id="bd-s4" class="s-body">Los módulos de alto nivel no dependen de módulos de bajo nivel; ambos dependen de abstracciones (interfaces). Facilita el testing y el intercambio de implementaciones sin afectar a los consumidores.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VS -->
+    <div id="vs" class="page">
+      <div class="two-col" style="margin-bottom:10px">
+        <div class="compare-card purple">
+          <div class="ac-label purple">Arquitectura</div>
+          <div class="ac-body">Nivel de sistema completo. Define estructura, módulos y comunicación entre ellos.</div>
+          <div style="margin-top:10px;font-size:11px;color:var(--text3)">escala <span style="color:#7F77DD;font-weight:500">macro</span></div>
+          <div class="chips" style="margin-top:8px">
+            <span class="chip cp">MVC</span><span class="chip cp">Microservicios</span>
+          </div>
+        </div>
+        <div class="compare-card teal">
+          <div class="ac-label teal">Patrón de diseño</div>
+          <div class="ac-body">Nivel de código. Solución a un problema específico y recurrente de implementación.</div>
+          <div style="margin-top:10px;font-size:11px;color:var(--text3)">escala <span style="color:#1D9E75;font-weight:500">micro</span></div>
+          <div class="chips" style="margin-top:8px">
+            <span class="chip ct">Repository</span><span class="chip ct">Factory</span>
+          </div>
+        </div>
+      </div>
+      <div class="example-block">
+        <div class="example-label">Ejemplo práctico</div>
+        <div class="example-body">Una aplicación puede usar <span class="chip cp">Clean Architecture</span> como arquitectura, y dentro de sus capas usar los patrones <span class="chip ct">Repository</span> y <span class="chip ct">Factory</span> para resolver problemas puntuales de implementación.</div>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <div class="card-title">Resumen clave</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.65">La arquitectura define la <span style="color:#7F77DD">organización macro</span> del sistema; los patrones resuelven <span style="color:#1D9E75">problemas recurrentes</span> a nivel de diseño e implementación. Ambos son complementarios, no excluyentes.</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<footer class="footer">
+  <span>arquitectura & patrones</span>
+  <span>software engineering notes</span>
+</footer>
+
+<script>
+  function go(id, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    el.classList.add('active');
+  }
+  function toggleS(id) {
+    document.getElementById('bd-' + id).classList.toggle('open');
+    document.getElementById('arr-' + id).classList.toggle('open');
+  }
+</script>
+</body>
+</html>
